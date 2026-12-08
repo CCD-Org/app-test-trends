@@ -1,0 +1,27 @@
+# Test trends - strona projektu Jira: dzienny przyrost uruchamianych testow automatycznych per komponent (QMetry).
+# Dane: cykle "Daily <komponent> - <data>" z nocnego workflow platformy (nightly-tests.yml).
+# Wdrazana przez platforme CI/CD (forge deploy): test -> development, uat -> staging, prod -> production.
+modules:
+  jira:projectPage:
+    - key: test-trends
+      title: Test trends
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      layout: basic
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  id: ari:cloud:ecosystem::app/8a615902-a72b-48f5-a178-caec209f8aed
+  runtime:
+    name: nodejs22.x
+permissions:
+  external:
+    fetch:
+      backend:
+        - address: eu-qtm4j-cloud.qmetry.com

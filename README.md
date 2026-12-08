@@ -1,13 +1,17 @@
 # app-test-trends
 
-Komponent zespolu **FRG** na platformie CI/CD (symulacja). 1 komponent = 1 repo.
+Aplikacja **Atlassian Forge** zespolu **FRG**, budowana i wydawana przez platforme CI/CD (Story FRG-4).
 
-Zasady:
-- zmiany tylko przez PR do `main`, **tytul PR z kluczem Story lub Bug** (np. `CICD-12 Dodanie walidacji`), squash merge;
-- merge do `main` -> (fake) deploy na TEST i zadanie w Jira -> Ready for Test;
-- wydanie (UAT/PROD) steruje zadanie Release w Jira (platforma odcina `release/X.Y` z `main`);
-- poprawka do wydania: PR do `main` + etykieta `backport release/X.Y` (bot zrobi PR do galezi wydania);
-- niegotowa funkcja przed odcieciem: etykieta `behind-flag` na zadaniu + flaga w `flags.yaml` wylaczona dla uat i prod;
-- `VERSION` = MAJOR.MINOR nastepnego wydania (po odcieciu bot podbija);
-- `api.json` - operacje udostepniane innym; `contracts/<dostawca>.json` - operacje uzywane od dostawcy;
-- `migrations/YYYYMMDDHHMM_opis.sql` - tylko expand/contract (DROP/RENAME wymaga etykiety `contract-phase`).
+**Test trends** - strona w pasku bocznym projektu Jira: dzienna liczba **uruchomionych przypadkow testow automatycznych**
+per komponent (wykres liniowy), przyrost wzgledem poprzedniego przebiegu i przebiegu sprzed 7 dni, wynik Pass/Fail
+i link do cyklu QMetry. Okres: 7 / 14 / 30 dni.
+
+- dane: cykle QMetry `Daily <komponent> - <RRRR-MM-DD>` zakladane co noc przez workflow `nightly-tests` w repo `platform`
+  (testy na `main` kazdego komponentu z katalogu -> JUnit -> QMetry, przypadki `AT <komponent> <id testu>`)
+- uruchomione = Pass + Fail (pominiete/Not Executed nie sa liczone); projekty: CCD, CCD2, FRG (`src/lib/trends.js`)
+- klucz QMetry: zmienna Forge `QMETRY_API_KEY` (szyfrowana, ustawiana przez platforme z sekretu organizacji) - nie w kodzie
+- srodowiska: TEST -> Forge `development`, UAT -> `staging`, PROD -> `production`; wszystkie na jednej stronie Jira
+- testy logiki: `npm test` (node --test)
+
+Zasady repo jak w kazdym komponencie platformy: PR do `main` z kluczem Story/Bug w tytule, squash merge,
+wydanie sterowane zadaniem Release w Jira (FRG).
