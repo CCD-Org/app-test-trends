@@ -1,3 +1,4 @@
 name: app-test-trends
 team: FRG
 dependsOn: []
+forgeVariables: [QMETRY_API_KEY]   # zmienne Forge z platformy (FORGE_VAR_*); inne sa usuwane ze srodowiska aplikacji
